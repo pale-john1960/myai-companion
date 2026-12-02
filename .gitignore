@@ -1,0 +1,18 @@
+*.iml
+.gradle/
+.kotlin/
+local.properties
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.keystore
+# Never commit model weights or downloaded assets
+*.litertlm
+*.task
+*.gguf
+*.bin
+models/
