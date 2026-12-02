@@ -9,8 +9,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-/** A theme is a full Material3 colour scheme plus a hero gradient pair.
- *  Six themes ship in v0.1 — far beyond a basic light/dark toggle. */
+/** A theme is a full Material3 colour scheme plus a hero gradient pair and
+ *  an optional bundled background artwork (file name under
+ *  `assets/artwork/`). Eight themes ship — far beyond a basic light/dark
+ *  toggle. The gradient remains as the fallback while artwork loads and
+ *  for themes without artwork. */
 data class ThemeSpec(
     val id: String,
     val displayName: String,
@@ -18,6 +21,7 @@ data class ThemeSpec(
     val gradientStart: Color,
     val gradientEnd: Color,
     val gold: Color,
+    val backgroundAsset: String? = null,
 )
 
 private val Gold = Color(0xFFF2C879)
@@ -32,6 +36,28 @@ val THEMES: List<ThemeSpec> = listOf(
             onSurface = Color(0xFFF3EEFF),
         ),
         Color(0xFF1B1440), Color(0xFF4A235A), Gold,
+        backgroundAsset = "welcome_sakura_night.webp",
+    ),
+    ThemeSpec(
+        "persian_night", "Persian Night",
+        darkColorScheme(
+            primary = Color(0xFF4DD0E1), secondary = Color(0xFF80CBC4), tertiary = Gold,
+            background = Color(0xFF071A26), surface = Color(0xFF0C2837),
+            surfaceVariant = Color(0xFF14394C), onBackground = Color(0xFFE8F6F3),
+            onSurface = Color(0xFFE8F6F3),
+        ),
+        Color(0xFF06222E), Color(0xFF0E5566), Gold,
+        backgroundAsset = "theme_persian_night.webp",
+    ),
+    ThemeSpec(
+        "persian_garden", "Persian Garden",
+        lightColorScheme(
+            primary = Color(0xFF00838F), secondary = Color(0xFF43A047), tertiary = Color(0xFFB8860B),
+            background = Color(0xFFF4FAF3), surface = Color(0xFFFFFFFF),
+            surfaceVariant = Color(0xFFDFF0E4),
+        ),
+        Color(0xFFE3F2E6), Color(0xFFB2DFDB), Color(0xFFB8860B),
+        backgroundAsset = "theme_persian_garden.webp",
     ),
     ThemeSpec(
         "sakura_light", "Sakura Light",
@@ -61,6 +87,7 @@ val THEMES: List<ThemeSpec> = listOf(
             onSurface = Color(0xFFEAF5EC),
         ),
         Color(0xFF0A1F14), Color(0xFF2E5A3C), Color(0xFFFFE082),
+        backgroundAsset = "story_forest_bridge.webp",
     ),
     ThemeSpec(
         "ocean", "Ocean",
@@ -71,6 +98,7 @@ val THEMES: List<ThemeSpec> = listOf(
             onSurface = Color(0xFFE8F4FC),
         ),
         Color(0xFF062033), Color(0xFF11607E), Color(0xFFFFD54F),
+        backgroundAsset = "theme_midnight_ocean.webp",
     ),
     ThemeSpec(
         "sunset", "Sunset",
@@ -81,6 +109,7 @@ val THEMES: List<ThemeSpec> = listOf(
             onSurface = Color(0xFFFFF0E8),
         ),
         Color(0xFF2B1030), Color(0xFF7A2E4D), Gold,
+        backgroundAsset = "theme_sunset_desert.webp",
     ),
 )
 

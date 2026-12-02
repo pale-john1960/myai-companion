@@ -40,6 +40,9 @@ data class Persona(
     val scenarioId: String = Scenario.GENERAL_ID,
     val modelId: Long? = null,
     val avatarColor: Int = 0,
+    /** Bundled artwork file name under `assets/artwork/avatars/`, or null to
+     *  fall back to the coloured initial avatar. */
+    val avatarAsset: String? = null,
     val isFavorite: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
 )
@@ -130,4 +133,28 @@ val TONES = listOf(
 val SUGGESTED_TRAITS = listOf(
     "Kind", "Supportive", "Curious", "Creative", "Patient", "Honest",
     "Humorous", "Wise", "Adventurous", "Empathetic",
+)
+
+/** One selectable bundled avatar portrait. [file] is the file name inside
+ *  `assets/artwork/avatars/`; [label] is the persona it was designed for. */
+data class AvatarOption(val file: String, val label: String)
+
+/** The 15 bundled persona portraits (5 female, 5 male, 5 AI entities),
+ *  all original artwork generated for this project — see ASSETS.md. */
+val AVATAR_OPTIONS: List<AvatarOption> = listOf(
+    AvatarOption("girl_luna_sakura.webp", "Luna — Sakura Storyteller"),
+    AvatarOption("girl_aiko_moon_poet.webp", "Aiko — Moon Poet"),
+    AvatarOption("girl_yara_persian.webp", "Yara — Persian Night"),
+    AvatarOption("girl_nova_cyber.webp", "Nova — Cyber Oracle"),
+    AvatarOption("girl_ember_forest.webp", "Ember — Forest Healer"),
+    AvatarOption("boy_kian_persian_scholar.webp", "Kian — Persian Scholar"),
+    AvatarOption("boy_ren_night_guardian.webp", "Ren — Night Guardian"),
+    AvatarOption("boy_dante_tech_librarian.webp", "Dante — Tech Librarian"),
+    AvatarOption("boy_orion_space_dreamer.webp", "Orion — Space Dreamer"),
+    AvatarOption("boy_ash_nature_guide.webp", "Ash — Nature Guide"),
+    AvatarOption("ai_neon_cat_spirit.webp", "Neon — Cat Spirit"),
+    AvatarOption("ai_android_muse.webp", "Aura — Android Muse"),
+    AvatarOption("ai_owl_oracle.webp", "Oracle — Owl Oracle"),
+    AvatarOption("ai_fox_spirit.webp", "Vega — Fox Spirit"),
+    AvatarOption("ai_cosmic_star_child.webp", "Stella — Cosmic Star Child"),
 )

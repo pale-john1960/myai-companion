@@ -52,6 +52,7 @@ data class PersonaRow(
     val scenarioId: String,
     val modelId: Long?,
     val avatarColor: Int,
+    val avatarAsset: String?,
     val isFavorite: Boolean,
     val createdAt: Long,
 )
@@ -117,13 +118,13 @@ fun ModelRow.toDomain() = AiModel(
 
 fun Persona.toRow() = PersonaRow(
     id, name, tagline, description, personalityTraits.joinToString(SEP), tone,
-    systemPrompt, scenarioId, modelId, avatarColor, isFavorite, createdAt,
+    systemPrompt, scenarioId, modelId, avatarColor, avatarAsset, isFavorite, createdAt,
 )
 
 fun PersonaRow.toDomain() = Persona(
     id, name, tagline, description,
     if (traits.isEmpty()) emptyList() else traits.split(SEP),
-    tone, systemPrompt, scenarioId, modelId, avatarColor, isFavorite, createdAt,
+    tone, systemPrompt, scenarioId, modelId, avatarColor, avatarAsset, isFavorite, createdAt,
 )
 
 fun Chat.toRow() = ChatRow(
