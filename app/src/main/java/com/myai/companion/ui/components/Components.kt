@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.myai.companion.domain.AVATAR_OPTIONS
 import com.myai.companion.domain.AiModel
 import com.myai.companion.domain.SUGGESTED_TRAITS
 import com.myai.companion.domain.Scenario
@@ -90,6 +91,7 @@ data class PersonaDraft(
     val scenarioId: String = Scenario.GENERAL_ID,
     val modelId: Long? = null,
     val avatarColor: Int = 0,
+    val avatarAsset: String? = null,
 )
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -101,9 +103,17 @@ fun PersonaTweaker(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            InitialAvatar(draft.name.ifBlank { "?" }, draft.avatarColor, size = 64)
+            if (draft.avatarAsset.isNullOrBlank()) {
+                InitialAvatar(draft.name.ifBlank { "?" }, draft.avatarColor, size = 64)
+            } else {
+                ArtworkImage(
+                    path = "avatars/${draft.avatarAsset}",
+                    contentDescription = draft.name,
+                    modifier = Modifier.size(64.dp).clip(CircleShape),
+                )
+            }
             Column {
-                Text("Avatar colour", style = MaterialTheme.typography.labelLarge)
+                Text("Avatar colour (fallback)", style = MaterialTheme.typography.labelLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     AVATAR_COLORS.indices.forEach { i ->
                         Box(
@@ -119,6 +129,48 @@ fun PersonaTweaker(
                                 .clickable { onChange(draft.copy(avatarColor = i)) },
                         )
                     }
+                }
+            }
+        }
+        Text("Avatar portrait", style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // "None" option: coloured initial avatar.
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(avatarColor(draft.avatarColor))
+                    .then(
+                        if (draft.avatarAsset.isNullOrBlank())
+                            Modifier.border(3.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                        else Modifier
+                    )
+                    .clickable { onChange(draft.copy(avatarAsset = null)) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = draft.name.trim().firstOrNull()?.uppercase() ?: "?",
+                    color = Color.White, fontWeight = FontWeight.Bold,
+                )
+            }
+            AVATAR_OPTIONS.forEach { option ->
+                Box(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .clip(CircleShape)
+                        .background(avatarColor(0))
+                        .then(
+                            if (draft.avatarAsset == option.file)
+                                Modifier.border(3.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                            else Modifier
+                        )
+                        .clickable { onChange(draft.copy(avatarAsset = option.file)) },
+                ) {
+                    ArtworkImage(
+                        path = "avatars/${option.file}",
+                        contentDescription = option.label,
+                        modifier = Modifier.matchParentSize().clip(CircleShape),
+                    )
                 }
             }
         }
@@ -200,6 +252,6 @@ fun PersonaTweaker(
             minLines = 3, modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(4.dp))
-        AssistChip(onClick = {}, label = { Text("Background: theme gradient (image picker arrives later)") })
+        AssistChip(onClick = {}, label = { Text("Chat background follows the app theme (Settings → Appearance)") })
     }
 }

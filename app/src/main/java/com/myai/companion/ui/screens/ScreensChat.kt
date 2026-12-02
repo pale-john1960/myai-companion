@@ -53,7 +53,8 @@ import com.myai.companion.domain.MessageRole
 import com.myai.companion.domain.ResolvedDirection
 import com.myai.companion.domain.TextDirectionDetector
 import com.myai.companion.ui.AppViewModel
-import com.myai.companion.ui.components.InitialAvatar
+import com.myai.companion.ui.components.ArtworkImage
+import com.myai.companion.ui.components.PersonaAvatar
 import com.myai.companion.ui.theme.LocalThemeSpec
 
 /** Screen 2 of the mockup: the chat window. Unicode throughout; each bubble
@@ -102,7 +103,7 @@ fun ChatScreen(
                         ),
                     ) {
                         if (persona != null) {
-                            InitialAvatar(persona.name, persona.avatarColor, size = 36)
+                            PersonaAvatar(persona, persona.name, size = 36)
                             Column {
                                 Text(persona.name, style = MaterialTheme.typography.titleMedium)
                                 Text(
@@ -126,7 +127,15 @@ fun ChatScreen(
             )
         },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
+        Box(Modifier.padding(padding).fillMaxSize()) {
+            // Faint theme artwork behind the conversation.
+            ArtworkImage(
+                path = LocalThemeSpec.current.backgroundAsset,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                alpha = 0.16f,
+            )
+            Column(Modifier.fillMaxSize()) {
             if (persona != null) {
                 Text(
                     text = "\"Always here for you\"",
@@ -210,6 +219,7 @@ fun ChatScreen(
                     modifier = Modifier.padding(start = 12.dp, bottom = 6.dp),
                 )
             }
+            }
         }
     }
 }
@@ -268,17 +278,22 @@ private fun MessageBubble(message: Message, override: com.myai.companion.domain.
                 )
             }
             if (message.imagePlaceholder) {
-                // Original gradient placeholder where a generated image will render.
+                // Bundled story artwork renders where a model-generated image
+                // will appear once a real image-generation engine is wired.
                 val spec = LocalThemeSpec.current
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(140.dp)
+                        .height(180.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .background(Brush.linearGradient(listOf(spec.gradientStart, spec.gradientEnd))),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("Generated image", color = MaterialTheme.colorScheme.onSurface)
+                    ArtworkImage(
+                        path = "story_forest_bridge.webp",
+                        contentDescription = "Story illustration",
+                        modifier = Modifier.fillMaxSize(),
+                    )
                 }
             }
         }

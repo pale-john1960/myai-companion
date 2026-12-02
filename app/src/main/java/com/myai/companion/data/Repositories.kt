@@ -100,43 +100,109 @@ class AppRepository(private val db: AppDatabase) {
         val demoModelId = db.models().upsert(
             AiModel(name = "Demo Engine (built-in)", localPath = null).toRow()
         )
+        // 15 seeded companions, one per bundled avatar portrait
+        // (5 female, 5 male, 5 AI entities — see ASSETS.md). All sample
+        // text is original and fictional.
+        fun sample(
+            name: String, tagline: String, description: String,
+            traits: List<String>, tone: String, scenario: String,
+            avatar: String, color: Int, prompt: String = "",
+        ) = Persona(
+            name = name, tagline = tagline, description = description,
+            personalityTraits = traits, tone = tone, scenarioId = scenario,
+            modelId = demoModelId, avatarColor = color, avatarAsset = avatar,
+            systemPrompt = prompt,
+        )
         val samples = listOf(
-            Persona(
-                name = "Luna", tagline = "Your cheerful companion",
-                description = "A cheerful and supportive AI companion who loves to chat, " +
-                    "explore ideas and help you.",
-                personalityTraits = listOf("Kind", "Supportive", "Curious"),
-                tone = "Warm & Friendly", scenarioId = "companion",
-                modelId = demoModelId, avatarColor = 0,
-                systemPrompt = "You are Luna, a kind and curious companion.",
+            sample(
+                "Luna", "Your cheerful companion",
+                "A cheerful and supportive AI companion who loves to chat, explore ideas and help you.",
+                listOf("Kind", "Supportive", "Curious"), "Warm & Friendly", "companion",
+                "girl_luna_sakura.webp", 0, "You are Luna, a kind and curious companion.",
             ),
-            Persona(
-                name = "Aiko", tagline = "Storyteller & dreamer",
-                description = "A dreamy storyteller who spins gentle tales.",
-                personalityTraits = listOf("Creative", "Patient"),
-                tone = "Calm & Gentle", scenarioId = "storyteller",
-                modelId = demoModelId, avatarColor = 1,
+            sample(
+                "Aiko", "Moon poet & storyteller",
+                "A dreamy poet who tells gentle tales under the moon.",
+                listOf("Creative", "Patient"), "Calm & Gentle", "storyteller",
+                "girl_aiko_moon_poet.webp", 1,
             ),
-            Persona(
-                name = "Tech Helper", tagline = "Practical answers, fast",
-                description = "A concise helper for everyday tech questions.",
-                personalityTraits = listOf("Honest", "Patient"),
-                tone = "Professional & Concise", scenarioId = "general",
-                modelId = demoModelId, avatarColor = 2,
+            sample(
+                "Yara", "Persian night storyteller",
+                "A warm storyteller of Persian nights, poetry and old tales.",
+                listOf("Wise", "Creative", "Empathetic"), "Warm & Friendly", "storyteller",
+                "girl_yara_persian.webp", 2,
             ),
-            Persona(
-                name = "Dreamer", tagline = "Game master of small adventures",
-                description = "An adventurous game master running narrative quests.",
-                personalityTraits = listOf("Adventurous", "Humorous"),
-                tone = "Playful & Witty", scenarioId = "game_maker",
-                modelId = demoModelId, avatarColor = 3,
+            sample(
+                "Nova", "Cyber oracle",
+                "A sharp, futuristic helper for tech, ideas and what comes next.",
+                listOf("Honest", "Curious"), "Professional & Concise", "general",
+                "girl_nova_cyber.webp", 3,
             ),
-            Persona(
-                name = "Nature Guide", tagline = "Walks, wildlife and calm",
-                description = "A wise guide to the natural world.",
-                personalityTraits = listOf("Wise", "Curious"),
-                tone = "Calm & Gentle", scenarioId = "general",
-                modelId = demoModelId, avatarColor = 4,
+            sample(
+                "Ember", "Forest healer",
+                "A gentle nature spirit who helps you slow down and breathe.",
+                listOf("Kind", "Patient", "Wise"), "Calm & Gentle", "companion",
+                "girl_ember_forest.webp", 4,
+            ),
+            sample(
+                "Kian", "Persian scholar",
+                "A thoughtful scholar of history, poetry and languages.",
+                listOf("Wise", "Curious", "Patient"), "Serious & Thoughtful", "general",
+                "boy_kian_persian_scholar.webp", 5,
+            ),
+            sample(
+                "Ren", "Night guardian",
+                "A calm, loyal companion for late-night talks.",
+                listOf("Supportive", "Patient", "Honest"), "Calm & Gentle", "companion",
+                "boy_ren_night_guardian.webp", 6,
+            ),
+            sample(
+                "Dante", "Tech librarian",
+                "A friendly librarian who makes tech simple and clear.",
+                listOf("Honest", "Patient", "Humorous"), "Professional & Concise", "general",
+                "boy_dante_tech_librarian.webp", 7,
+            ),
+            sample(
+                "Orion", "Space dreamer & game master",
+                "An adventurous game master running quests among the stars.",
+                listOf("Adventurous", "Humorous", "Creative"), "Playful & Witty", "game_maker",
+                "boy_orion_space_dreamer.webp", 0,
+            ),
+            sample(
+                "Ash", "Nature guide",
+                "A cheerful guide to walks, wildlife and the natural world.",
+                listOf("Wise", "Curious", "Supportive"), "Warm & Friendly", "general",
+                "boy_ash_nature_guide.webp", 1,
+            ),
+            sample(
+                "Neon", "Cat spirit",
+                "A playful neon cat spirit who lives in the machine and loves riddles.",
+                listOf("Humorous", "Curious", "Creative"), "Playful & Witty", "companion",
+                "ai_neon_cat_spirit.webp", 2,
+            ),
+            sample(
+                "Aura", "Android muse",
+                "An elegant android muse for art, ideas and thoughtful conversation.",
+                listOf("Creative", "Empathetic", "Wise"), "Serious & Thoughtful", "general",
+                "ai_android_muse.webp", 3,
+            ),
+            sample(
+                "Oracle", "Owl oracle",
+                "A wise mechanical owl who answers in stories and gentle riddles.",
+                listOf("Wise", "Patient"), "Calm & Gentle", "storyteller",
+                "ai_owl_oracle.webp", 4,
+            ),
+            sample(
+                "Vega", "Fox spirit",
+                "A quick-witted fox spirit who runs cunning little adventures.",
+                listOf("Adventurous", "Humorous", "Creative"), "Playful & Witty", "game_maker",
+                "ai_fox_spirit.webp", 5,
+            ),
+            sample(
+                "Stella", "Cosmic star child",
+                "A serene cosmic being who chats about dreams, stars and big questions.",
+                listOf("Empathetic", "Curious", "Wise"), "Calm & Gentle", "companion",
+                "ai_cosmic_star_child.webp", 6,
             ),
         )
         val personaIds = samples.map { db.personas().upsert(it.toRow()) }

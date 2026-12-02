@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -54,14 +55,16 @@ import com.myai.companion.domain.Chat
 import com.myai.companion.domain.Persona
 import com.myai.companion.domain.Scenario
 import com.myai.companion.ui.AppViewModel
-import com.myai.companion.ui.components.InitialAvatar
+import com.myai.companion.ui.components.ArtworkImage
+import com.myai.companion.ui.components.PersonaAvatar
 import com.myai.companion.ui.theme.LocalThemeSpec
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Screen 1 of the mockup: welcome / onboarding over a hero gradient.
- *  The artwork is an original gradient placeholder (zero-asset policy). */
+/** Screen 1 of the mockup: welcome / onboarding over the theme's hero
+ *  artwork (original, generated for this project), with the theme gradient
+ *  underneath as fallback and a scrim for text legibility. */
 @Composable
 fun WelcomeScreen(vm: AppViewModel, onGetStarted: () -> Unit, onSettings: () -> Unit) {
     val spec = LocalThemeSpec.current
@@ -70,20 +73,25 @@ fun WelcomeScreen(vm: AppViewModel, onGetStarted: () -> Unit, onSettings: () -> 
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(spec.gradientStart, spec.gradientEnd))),
     ) {
+        ArtworkImage(
+            path = spec.backgroundAsset,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+        )
+        Box(
+            modifier = Modifier.fillMaxSize()
+                .background(Color(0xFF0B0620).copy(alpha = 0.38f)),
+        )
         Column(
             modifier = Modifier.fillMaxSize().padding(28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(Modifier.height(56.dp))
-            Box(
-                modifier = Modifier.clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.12f)).padding(22.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                // Original simple vector-style cat mark drawn with text glyphs is
-                // avoided; a moon-and-star motif in plain shapes instead.
-                Text("☾", color = spec.gold, style = MaterialTheme.typography.displayMedium)
-            }
+            ArtworkImage(
+                path = "app_cat_logo.webp",
+                contentDescription = "MyAI Companion logo",
+                modifier = Modifier.size(110.dp).clip(CircleShape),
+            )
             Spacer(Modifier.height(20.dp))
             Text(
                 "MyAI Companion", color = Color.White,
@@ -213,7 +221,7 @@ private fun ChatRowItem(chat: Chat, persona: Persona?, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        InitialAvatar(persona?.name ?: chat.title, persona?.avatarColor ?: 0)
+        PersonaAvatar(persona, chat.title)
         Column(Modifier.weight(1f)) {
             Text(persona?.name ?: chat.title, fontWeight = FontWeight.SemiBold)
             Text(
@@ -306,7 +314,7 @@ fun ExploreScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    InitialAvatar(persona.name, persona.avatarColor, size = 40)
+                    PersonaAvatar(persona, persona.name, size = 40)
                     Column {
                         Text(persona.name, fontWeight = FontWeight.SemiBold)
                         Text(Scenario.byId(persona.scenarioId).title, style = MaterialTheme.typography.bodySmall)

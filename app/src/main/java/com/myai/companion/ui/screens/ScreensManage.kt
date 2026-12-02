@@ -55,7 +55,7 @@ import com.myai.companion.domain.Persona
 import com.myai.companion.engine.ModelFileValidator
 import com.myai.companion.ui.AppViewModel
 import com.myai.companion.ui.components.DropdownField
-import com.myai.companion.ui.components.InitialAvatar
+import com.myai.companion.ui.components.PersonaAvatar
 import com.myai.companion.ui.components.PersonaDraft
 import com.myai.companion.ui.components.PersonaTweaker
 import com.myai.companion.ui.theme.THEMES
@@ -65,7 +65,7 @@ import kotlinx.coroutines.launch
 private fun Persona.toDraft() = PersonaDraft(
     name = name, tagline = tagline, description = description, traits = personalityTraits,
     tone = tone, systemPrompt = systemPrompt, scenarioId = scenarioId,
-    modelId = modelId, avatarColor = avatarColor,
+    modelId = modelId, avatarColor = avatarColor, avatarAsset = avatarAsset,
 )
 
 private fun PersonaDraft.toPersona(existing: Persona?) = Persona(
@@ -73,6 +73,7 @@ private fun PersonaDraft.toPersona(existing: Persona?) = Persona(
     name = name.trim(), tagline = tagline.trim(), description = description,
     personalityTraits = traits, tone = tone, systemPrompt = systemPrompt,
     scenarioId = scenarioId, modelId = modelId, avatarColor = avatarColor,
+    avatarAsset = avatarAsset,
     isFavorite = existing?.isFavorite ?: false,
     createdAt = existing?.createdAt ?: System.currentTimeMillis(),
 )
@@ -560,7 +561,7 @@ fun CompanionsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        InitialAvatar(persona.name, persona.avatarColor)
+                        PersonaAvatar(persona, persona.name)
                         Column(Modifier.weight(1f)) {
                             Text(persona.name, fontWeight = FontWeight.SemiBold)
                             Text(persona.tagline, style = MaterialTheme.typography.bodySmall)
