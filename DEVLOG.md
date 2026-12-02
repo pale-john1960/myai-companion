@@ -131,3 +131,5 @@ of each section. Log every decision, every improvement beyond the spec
 - Edge Gallery was shallow-cloned to `/tmp` (36 MB), analysed, and is NOT
   part of this repo; delete it after the session if space is needed.
 - No model files were downloaded. Build outputs are gitignored.
+
+- Commit identity fix (2026-12-03): the first four commits used `muse@users.noreply.github.com`, which GitHub resolves to an unrelated existing account named "muse". History was rewritten to the project-local identity `Muse Agent <muse-agent@pale-john1960.local>` — a non-routable local address that GitHub cannot attribute to any account — and force-pushed. Future commits must use this identity; never use a `@users.noreply.github.com` address unless it belongs to the repository owner account.
