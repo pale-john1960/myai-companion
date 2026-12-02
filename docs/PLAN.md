@@ -8,7 +8,7 @@ customisable **personas**. UI follows the owner's reference mockup
 ## Core concepts
 - **AiModel** — a runnable model: local file (`.litertlm`) or an API provider
   config. Has capability flags (below), context size, GPU-layer/backend choice.
-- **Persona** — a character: name, avatar (colour + initial in v0.1),
+- **Persona** — a character: name, avatar (bundled portrait, with colour + initial fallback),
   personality chips, tone, description, **its own system prompt**, scenario,
   and a **link to exactly one AiModel**.
   - Many personas can share one model (e.g. five personas on one Gemma model).
@@ -22,9 +22,9 @@ customisable **personas**. UI follows the owner's reference mockup
 ## Reference screens → implementation map
 | # | Mockup screen | Route | v0.1 status |
 |---|---|---|---|
-| 1 | Welcome / onboarding | `welcome` | ✅ gradient hero, logo mark (original), Get Started / Settings |
+| 1 | Welcome / onboarding | `welcome` | ✅ theme artwork hero + bundled neon-cat logo, Get Started / Settings |
 | 2 | Chat (persona header, bubbles, inline image, composer) | `chat/{chatId}` | ✅ bubbles, streaming fake replies, choice chips, RTL/LTR, capability-gated composer |
-| 3 | AI Profile (avatar, name, personality chips, description 0/500, tone, avatar/background pickers) | `persona/{id}` (edit) | ✅ tweaker component; avatar = colour swatches + initial |
+| 3 | AI Profile (avatar, name, personality chips, description 0/500, tone, avatar/background pickers) | `persona/{id}` (edit) | ✅ tweaker component; avatar = 15-portrait picker + colour swatches fallback |
 | 4 | Add Model (source radios, path, context, GPU layer, Test Model) | `model/add` | ✅ all five sources; Test validates file; license note shown |
 | 5 | Chats list (All/Favorites/Pinned tabs, search, bottom nav) | `chats` | ✅ tabs + search + bottom nav + centre "new" button |
 | 6 | Settings (General, Notifications, Privacy & Data) | `settings` | ✅ theme picker, language, auto-save, toggles, privacy mode, clear data |
@@ -46,11 +46,14 @@ Extra screens: Persona creation flow (`persona/new`), Model Manager
 
 ## Themes (beyond light/dark)
 `Sakura Night` (default — deep indigo, sakura pink, gold accent, from the
-mockup's mood), `Sakura Light`, `Midnight` (near-black + violet),
-`Forest` (deep green + moss + cream), `Ocean` (deep blue + teal),
-`Sunset` (plum + amber/gold). A theme = a full Material3 `ColorScheme` +
-a hero gradient pair. Theme is chosen in Settings, persisted in DataStore,
-applied at the root composable.
+mockup's mood), `Persian Night` (turquoise + gold on deep indigo),
+`Persian Garden` (light emerald + turquoise), `Sakura Light`,
+`Midnight` (near-black + violet), `Forest` (deep green + moss + cream),
+`Ocean` (deep blue + teal), `Sunset` (plum + amber/gold). A theme = a full
+Material3 `ColorScheme` + a hero gradient pair + bundled background
+artwork (most themes). Theme is chosen in Settings, persisted in
+DataStore, applied at the root composable; artwork also tints the
+welcome screen (full) and chat screen (faint, behind messages).
 
 ## Chat text: Unicode, RTL/LTR
 - Full Unicode throughout (Room stores UTF-8 text as-is).

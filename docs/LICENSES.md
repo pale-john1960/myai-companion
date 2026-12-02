@@ -59,22 +59,26 @@ changes, this table's license column must be re-checked in the same commit.
 - None of its artwork, background painting, avatar illustrations, logo, or
   story text was extracted, cropped, traced, shipped, or reproduced.
   Sample strings in the app are original lines written for this project.
-- All v0.1 placeholders are original and code-drawn: Compose gradients,
-  simple shapes, and initial-letter avatars.
+- The app's shipped artwork (added later in v0.1) is **original work
+  generated for this project** — it is not extracted or traced from the
+  mockup; it only follows the mockup's general mood (sakura night,
+  Persian tilework, neon cat motif).
 - Persona names in seed data are generic single first names used minimally
   as fictional sample data; sample memories are generic invented examples,
   not any real person's data.
 
 ## External assets & fonts
-- v0.1 ships **zero external assets** and **zero downloaded fonts**
-  (system fonts only) — this is deliberate, to eliminate asset-license risk.
-- Rule for the future: an asset may only be added if its license is clearly
-  permissive (CC0 / Public Domain / MIT / Apache 2.0; fonts: OFL or Apache),
-  its license file is included in the repo, and a row is added below.
+- v0.1 ships **zero third-party assets** and **zero downloaded fonts**
+  (system fonts only). All bundled artwork is original and generated for
+  this project (see the table below and `assets-source/ASSETS.md`).
+- Rule for the future: a third-party asset may only be added if its license
+  is clearly permissive (CC0 / Public Domain / MIT / Apache 2.0; fonts: OFL
+  or Apache), its license file is included in the repo, and a row is added
+  below.
 
 | Asset | Source | License | Notes |
 |---|---|---|---|
-| _(none in v0.1)_ | — | — | — |
+| Theme backgrounds, logo, Luna portrait, forest scene, 15 persona avatars (`assets-source/`, bundled copies in `app/src/main/assets/artwork/`) | Generated for this project | Project-owned original artwork | No third-party material; prompts were written for this project |
 
 ## Trademarks
 - Names such as Gemma, Llama, Claude, Gemini, and OpenAI are trademarks of

@@ -133,3 +133,31 @@ of each section. Log every decision, every improvement beyond the spec
 - No model files were downloaded. Build outputs are gitignored.
 
 - Commit identity fix (2026-12-03): the first four commits used `muse@users.noreply.github.com`, which GitHub resolves to an unrelated existing account named "muse". History was rewritten to the project-local identity `Muse Agent <muse-agent@pale-john1960.local>` — a non-routable local address that GitHub cannot attribute to any account — and force-pushed. Future commits must use this identity; never use a `@users.noreply.github.com` address unless it belongs to the repository owner account.
+
+## 2026-12-03 — Artwork integration (v0.1 code-complete)
+- Owner approved generating the artwork after all (earlier zero-asset
+  placeholder policy superseded for artwork only; all pieces are original
+  and generated for this project — see `assets-source/ASSETS.md` and
+  `docs/LICENSES.md` update below).
+- Bundled into `app/src/main/assets/artwork/` (~6.5 MB WebP): 5 theme
+  backgrounds, neon-cat logo, Luna portrait, Storyteller forest scene,
+  and 15 persona avatar crops under `artwork/avatars/`.
+- New `ui/components/Artwork.kt`: dependency-free asset bitmap loader
+  (IO decode, per-path remember) + `PersonaAvatar` (portrait with
+  initial-avatar fallback).
+- Themes: `ThemeSpec.backgroundAsset` added; **improvement beyond the
+  original plan** — two extra themes, `Persian Night` and
+  `Persian Garden`, for 8 themes total, matching the new Persian artwork.
+- Personas: `Persona.avatarAsset` + Room column (schema v1, fresh installs
+  only — no released installs exist yet); avatar picker (15 portraits +
+  "initial" option) added to the shared personality tweaker, so it appears
+  in both creation and AI Profile; seed data expanded from 5 to **15
+  companions**, one per portrait, each with traits/tone/scenario and,
+  where fitting, its own system prompt.
+- Welcome screen now shows the theme artwork + logo; chat screen shows
+  faint theme artwork behind messages; Storyteller image messages render
+  the forest artwork instead of a gradient block.
+- Build/test handoff: the owner will clone, build and test on his own
+  machine and report issues. First-build checklist from the earlier
+  entry still applies (Room/kapt generation is the main unverified area;
+  watch for it in the first Gradle run).
