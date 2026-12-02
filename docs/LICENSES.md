@@ -38,6 +38,7 @@ commit that adds any dependency or asset.**
 | DataStore | `androidx.datastore:datastore-preferences` | Apache 2.0 |
 | Kotlin + Coroutines | `org.jetbrains.kotlinx:kotlinx-coroutines-*` | Apache 2.0 |
 | Coil | **not used in v0.1** (skipped — no remote images needed) | Apache 2.0 if added later |
+| Gradle Wrapper | `gradlew`, `gradle/wrapper/gradle-wrapper.jar` from the official Gradle v8.11.1 repository | Apache 2.0 |
 
 Exact resolved versions live in `gradle/libs.versions.toml`; if a version
 changes, this table's license column must be re-checked in the same commit.

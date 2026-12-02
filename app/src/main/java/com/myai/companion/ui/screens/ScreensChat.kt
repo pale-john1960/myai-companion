@@ -59,7 +59,7 @@ import com.myai.companion.ui.theme.LocalThemeSpec
 /** Screen 2 of the mockup: the chat window. Unicode throughout; each bubble
  *  resolves its own direction (auto RTL/LTR with a per-chat override);
  *  composer buttons appear only when the linked model supports them. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ChatScreen(
     vm: AppViewModel,
@@ -155,10 +155,11 @@ fun ChatScreen(
                         }
                     }
                 }
-                if (streaming != null) {
+                val streamText = streaming
+                if (streamText != null) {
                     item {
                         BubbleShell(isUser = false) {
-                            Text(streaming.ifEmpty { "…" })
+                            Text(streamText.ifEmpty { "…" })
                         }
                     }
                 }

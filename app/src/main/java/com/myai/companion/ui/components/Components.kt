@@ -92,6 +92,7 @@ data class PersonaDraft(
     val avatarColor: Int = 0,
 )
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun PersonaTweaker(
     draft: PersonaDraft,

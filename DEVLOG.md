@@ -94,6 +94,39 @@ of each section. Log every decision, every improvement beyond the spec
   model (valid + invalid path) → memory add/delete → theme switch → RTL
   message (paste a Persian sentence) renders right-aligned.
 
+### Build verification (2026-12-03) — READ THIS, GRADLE IS BLOCKED IN THE VM
+- **`./gradlew assembleDebug` could NOT be run in the Muse VM.** Root cause
+  found and proven: the sandbox permission **Direct network protocols →
+  other_tcp = Deny** intercepts raw TCP from Java processes (a test Java
+  socket client literally received the text "muse: Other TCP connections
+  is turned off for this assistant…" inside the socket). The Gradle client
+  talks to its daemon over loopback TCP, so every Gradle invocation fails
+  with "Could not receive a message from the daemon" — daemon starts fine,
+  client can never connect. **Fix: the user opens Muse Settings →
+  Permissions → Direct network protocols and switches other_tcp from Deny
+  to Ask, then any agent can run the normal Gradle build.** Do not waste
+  time re-diagnosing the daemon; this is the whole story.
+- Because of that, verification was done manually with the standalone
+  Kotlin 2.0.21 compiler + the official Compose compiler plugin, against
+  android.jar (API 35) and the real Maven/Google-Maven artifacts of every
+  dependency in `gradle/libs.versions.toml`:
+  - **Full app source (all 15 Kotlin files): compiles with 0 errors.**
+  - **Unit tests: 9/9 pass** (direction detection incl. Persian/Hebrew,
+    prompt composition order, FakeEngine story/game behaviour incl.
+    choices, model-file validation).
+  - This process caught and fixed 3 real bugs before any Gradle build:
+    `appTry` now takes a `suspend` block; clickable `Card` argument order
+    in CompanionsScreen; `FlowRow` opt-ins + a smart-cast fix in Chat.
+  - NOT verified: Room's kapt generation + APK packaging. Standalone kapt
+    hit a known stub bug (`BottomType cannot be cast to ArrayType`) even
+    with `correctErrorTypes=true`; Gradle's kapt integration is the
+    supported path and is expected to work once other_tcp is allowed.
+    First Gradle run checklist: `assembleDebug`, then
+    `testDebugUnitTest`, then install the APK and smoke-test per PLAN.md.
+- The Gradle wrapper files (`gradlew`, `gradle-wrapper.jar`) were fetched
+  from the official Gradle v8.11.1 source repo (Apache 2.0) because the
+  `gradle wrapper` task itself needs the daemon.
+
 ### Space / token discipline
 - Edge Gallery was shallow-cloned to `/tmp` (36 MB), analysed, and is NOT
   part of this repo; delete it after the session if space is needed.

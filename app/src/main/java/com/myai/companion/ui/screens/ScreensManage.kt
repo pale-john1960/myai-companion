@@ -552,7 +552,7 @@ fun CompanionsScreen(
         ) {
             items(personas, key = { it.id }) { persona ->
                 Card(
-                    Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth(),
                     onClick = { onOpenPersona(persona.id) },
                 ) {
                     Row(

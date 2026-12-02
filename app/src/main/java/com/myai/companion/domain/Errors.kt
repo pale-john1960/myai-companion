@@ -42,7 +42,7 @@ sealed class AppResult<out T> {
     fun valueOrNull(): T? = (this as? Ok)?.value
 }
 
-fun <T> appTry(block: () -> T): AppResult<T> = try {
+suspend fun <T> appTry(block: suspend () -> T): AppResult<T> = try {
     AppResult.Ok(block())
 } catch (e: Exception) {
     AppResult.Err(AppError.Unknown(e.message ?: e.javaClass.simpleName))
