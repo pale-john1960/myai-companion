@@ -43,6 +43,10 @@ trade-off; `compileSdk/targetSdk 35`.
 - [How it works](docs/HOW_IT_WORKS.md) — plain-language explainer
 - [Edge Gallery analysis](docs/EDGE_GALLERY_ANALYSIS.md) — what we learned
   from Google's on-device AI showcase app
+- [Edge Gallery technical guide](docs/EDGE_GALLERY_TECHNICAL_GUIDE.md) —
+  implementation guide for building a Gallery-like app: LiteRT-LM model
+  loading, features, tool calling, and internet access via tools/MCP,
+  written to be followed by human or AI-agent implementers
 - [Licenses](docs/LICENSES.md) — copyright & license record (read this)
 - [DEVLOG](DEVLOG.md) — running development log; **read first if returning
   to this project after a break**
