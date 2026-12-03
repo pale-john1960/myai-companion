@@ -107,7 +107,7 @@ fun ChatScreen(
                             Column {
                                 Text(persona.name, style = MaterialTheme.typography.titleMedium)
                                 Text(
-                                    "● Online (demo engine)",
+                                    "● " + vm.engineLabelFor(persona),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.secondary,
                                 )

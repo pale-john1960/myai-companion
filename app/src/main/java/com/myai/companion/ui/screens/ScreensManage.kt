@@ -125,11 +125,14 @@ fun PersonaEditorScreen(
     }
 }
 
-/** Model Manager: list + delete (guarded) + entry to Add Model. */
+/** Model Manager: list + load + delete (guarded) + entry to Add Model.
+ *  "Load" really initialises the engine for local models (LiteRT-LM) or
+ *  validates the configuration for API models. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModelsScreen(vm: AppViewModel, onBack: () -> Unit, onAddModel: () -> Unit) {
     val models by vm.models.collectAsState()
+    val engineStatus by vm.engineStatus.collectAsState()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -149,6 +152,13 @@ fun ModelsScreen(vm: AppViewModel, onBack: () -> Unit, onAddModel: () -> Unit) {
             Modifier.padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            item {
+                Text(
+                    "Engine status: $engineStatus",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
             items(models, key = { it.id }) { model ->
                 Card(Modifier.fillMaxWidth()) {
                     Row(
@@ -169,6 +179,7 @@ fun ModelsScreen(vm: AppViewModel, onBack: () -> Unit, onAddModel: () -> Unit) {
                                 style = MaterialTheme.typography.labelSmall,
                             )
                         }
+                        OutlinedButton(onClick = { vm.loadModel(model) }) { Text("Load") }
                         IconButton(onClick = { vm.deleteModel(model) }) {
                             Icon(Icons.Default.Delete, "Delete model")
                         }
@@ -192,6 +203,7 @@ fun AddModelScreen(vm: AppViewModel, onBack: () -> Unit) {
     var path by remember { mutableStateOf("") }
     var baseUrl by remember { mutableStateOf("") }
     var remoteName by remember { mutableStateOf("") }
+    var apiKey by remember { mutableStateOf("") }
     var contextSize by remember { mutableStateOf("8192") }
     var gpuLayers by remember { mutableStateOf("Auto") }
     var testResult by remember { mutableStateOf<String?>(null) }
@@ -307,9 +319,19 @@ fun AddModelScreen(vm: AppViewModel, onBack: () -> Unit) {
                     label = { Text("Model name") }, singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                OutlinedTextField(
+                    value = apiKey, onValueChange = { apiKey = it },
+                    label = { Text("API key (optional for local servers)") }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 Text(
-                    "API engines arrive in Phase 3. You can save the configuration now; " +
-                        "chats will use the demo engine until then.",
+                    if (source == ModelSource.OPENAI_COMPATIBLE || source == ModelSource.OTHER_API) {
+                        "This provider talks to the API for real (streaming chat completions). " +
+                            "The key is stored only on this device and sent only to the base URL above."
+                    } else {
+                        "The Anthropic/Gemini adapters are not implemented yet — chats linked to " +
+                            "this model will say so instead of faking replies."
+                    },
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -325,6 +347,7 @@ fun AddModelScreen(vm: AppViewModel, onBack: () -> Unit) {
                             localPath = if (source == ModelSource.LOCAL) path.trim().ifEmpty { null } else null,
                             baseUrl = baseUrl.trim().ifEmpty { null },
                             remoteModelName = remoteName.trim().ifEmpty { null },
+                            apiKey = apiKey.trim().ifEmpty { null },
                             contextSize = contextSize.toIntOrNull() ?: 8192,
                             gpuLayers = gpuLayers,
                         ),

@@ -7,6 +7,7 @@ import com.myai.companion.domain.ResolvedDirection
 import com.myai.companion.domain.Scenario
 import com.myai.companion.domain.TextDirectionDetector
 import com.myai.companion.engine.FakeEngine
+import com.myai.companion.engine.GameChoiceParser
 import com.myai.companion.engine.GenerateRequest
 import com.myai.companion.engine.ModelFileValidator
 import com.myai.companion.domain.AppResult
@@ -18,6 +19,23 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CoreLogicTest {
+
+    @Test
+    fun `game choice parser lifts a trailing choices block`() {
+        val parsed = GameChoiceParser.parse(
+            "You stand at a crossroads as dusk falls.\n\nChoices:\n- Take the forest path\n- Follow the river\n- Make camp here"
+        )
+        assertEquals(listOf("Take the forest path", "Follow the river", "Make camp here"), parsed.choices)
+        assertEquals("You stand at a crossroads as dusk falls.", parsed.cleanedText)
+    }
+
+    @Test
+    fun `game choice parser leaves plain prose untouched`() {
+        val text = "A short reply.\n- just one item, not choices"
+        val parsed = GameChoiceParser.parse(text)
+        assertTrue(parsed.choices.isEmpty())
+        assertEquals(text, parsed.cleanedText)
+    }
 
     @Test
     fun `english text is LTR`() {

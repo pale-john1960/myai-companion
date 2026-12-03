@@ -276,6 +276,8 @@ class SettingsStore(private val context: Context) {
 
 /** Hand-rolled dependency container (no Hilt in v0.1 — see DEVLOG). */
 class AppContainer(context: Context) {
+    val appContext: Context = context.applicationContext
+
     val database: AppDatabase = Room.databaseBuilder(
         context.applicationContext, AppDatabase::class.java, "myai.db",
     ).fallbackToDestructiveMigration().build()

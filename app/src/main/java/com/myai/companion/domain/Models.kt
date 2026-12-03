@@ -23,6 +23,10 @@ data class AiModel(
     val localPath: String? = null,
     val baseUrl: String? = null,
     val remoteModelName: String? = null,
+    /** API key for cloud providers. NOTE: stored in the local Room database
+     *  in v0.1 (on-device only, never sent anywhere except the provider);
+     *  moving it to Keystore-backed storage is a planned hardening step. */
+    val apiKey: String? = null,
     val contextSize: Int = 8192,
     val gpuLayers: String = "Auto",
     val capabilities: ModelCapabilities = ModelCapabilities(),

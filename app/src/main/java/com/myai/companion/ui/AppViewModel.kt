@@ -14,7 +14,7 @@ import com.myai.companion.domain.MessageRole
 import com.myai.companion.domain.Persona
 import com.myai.companion.domain.PromptComposer
 import com.myai.companion.domain.Scenario
-import com.myai.companion.engine.FakeEngine
+import com.myai.companion.engine.EngineRouter
 import com.myai.companion.engine.GenerateChunk
 import com.myai.companion.engine.GenerateRequest
 import com.myai.companion.engine.InferenceEngine
@@ -31,7 +31,11 @@ import kotlinx.coroutines.launch
 
 class AppViewModel(private val container: AppContainer) : ViewModel() {
     private val repo = container.repository
-    private val engine: InferenceEngine = FakeEngine()
+    private val router = EngineRouter(container.appContext)
+    private val engine: InferenceEngine = router
+
+    private val _engineStatus = MutableStateFlow("Demo engine")
+    val engineStatus: StateFlow<String> = _engineStatus
 
     val settings: StateFlow<AppSettings> = container.settingsStore.settings
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
@@ -136,6 +140,7 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
         generationJob = viewModelScope.launch {
             try {
                 val model = models.value.firstOrNull { it.id == persona.modelId }
+                _engineStatus.value = router.labelFor(model)
                 val memoryTexts = if (settings.value.memoryEnabled) {
                     memories.value
                         .filter { it.personaId == null || it.personaId == persona.id }
@@ -205,6 +210,29 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
     fun capabilitiesFor(persona: Persona?) = engine.capabilities(
         models.value.firstOrNull { it.id == persona?.modelId }
     )
+
+    /** Label of the engine that will actually answer for this persona. */
+    fun engineLabelFor(persona: Persona?): String =
+        router.labelFor(models.value.firstOrNull { it.id == persona?.modelId })
+
+    /** Explicitly load the persona's/linked model (LiteRT-LM initialise can
+     *  take several seconds) so the first chat reply isn't slow, and so the
+     *  user gets a clear success/failure in Model Manager. */
+    fun loadModel(model: AiModel) {
+        viewModelScope.launch {
+            _engineStatus.value = "Loading ${model.name}…"
+            when (val result = router.load(model)) {
+                is AppResult.Ok -> {
+                    _engineStatus.value = router.labelFor(model)
+                    _events.emit("${model.name} loaded and ready.")
+                }
+                is AppResult.Err -> {
+                    _engineStatus.value = "Demo engine"
+                    _events.emit(result.error.userMessage)
+                }
+            }
+        }
+    }
 
     // --- Personas / models / memories -------------------------------------
 
