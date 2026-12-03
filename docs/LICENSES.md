@@ -27,7 +27,7 @@ commit that adds any dependency or asset.**
 ## Libraries (all permissive: Apache 2.0 / MIT / BSD only — no GPL/AGPL)
 | Component | Artifact | License |
 |---|---|---|
-| LiteRT-LM (planned, gated) | `com.google.ai.edge.litertlm:litertlm-android` (Gallery catalog pins 0.18.1) | Apache 2.0 |
+| LiteRT-LM | `com.google.ai.edge.litertlm:litertlm-android:0.18.1` (pinned; AAR ships its own LICENSE) | Apache 2.0 |
 | LiteRT / MediaPipe runtimes | transitive via LiteRT-LM only | Apache 2.0 |
 | Jetpack Compose + BOM | `androidx.compose:compose-bom` | Apache 2.0 |
 | Material 3 | `androidx.compose.material3:material3` | Apache 2.0 |

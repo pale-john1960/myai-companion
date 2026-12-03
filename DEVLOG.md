@@ -161,3 +161,40 @@ of each section. Log every decision, every improvement beyond the spec
   machine and report issues. First-build checklist from the earlier
   entry still applies (Room/kapt generation is the main unverified area;
   watch for it in the first Gradle run).
+
+## 2026-12-03 — Real inference engines (owner feedback: "no logic to load a model")
+- Owner review was correct: v0.1's `LiteRtLmEngine`/`ApiEngine` were stubs
+  returning "not ready", and `AppViewModel` hardcoded `FakeEngine`, so the
+  app could never actually load or talk to a model. Fixed properly:
+- API verification before coding: read the official LiteRT-LM Android docs
+  AND downloaded the real `litertlm-android-0.18.1` AAR from Google Maven
+  and inspected its class signatures with `javap` (Engine/EngineConfig/
+  Conversation/ConversationConfig/SamplerConfig/Contents/Message/Backend)
+  — the code below matches the shipped 0.18.1 API exactly, not blog posts.
+- `LiteRtLmEngine` is now real: file validation (incl. a clear error for
+  SAF `content://` URIs, which the native engine cannot open), Engine
+  creation with GPU→CPU one-time fallback, vision/audio backends from the
+  model's capability flags, `cacheDir` for faster reloads, native
+  `systemInstruction`, history as `initialMessages`, streaming via the
+  Flow form of `sendMessageAsync` (cumulative Message text extraction
+  from `Content.Text` parts). Engine is cached per model file; switching
+  models closes the old one. Conversations are per-request (isolation
+  over KV-cache speed — revisit if replies feel slow).
+- `EngineRouter` replaces the hardcoded demo engine in the ViewModel:
+  local model → LiteRT-LM, OpenAI-compatible/Other API → new real
+  `OpenAiApiEngine` (streaming SSE chat completions, HttpURLConnection +
+  org.json, no new dependencies), Anthropic/Gemini → explicit
+  pending-adapter error. Real-model failures surface as errors — the demo
+  engine no longer silently impersonates a real model.
+- `AiModel.apiKey` added (Room column; local-only storage noted as a
+  hardening TODO — move to Keystore-backed storage) + API-key field in
+  Add Model. Model Manager gained a real **Load** button and an engine
+  status line; the chat header now shows the actual engine label
+  ("On-device · <model>", "API · <model>", "Demo engine").
+- Game Maker with real models: `GameChoiceParser` lifts a trailing
+  choices list from model text into structured choice chips (unit tests
+  added). Manifest gained the GPU backend's `uses-native-library`
+  entries per the LiteRT-LM docs.
+- NOT verified here (owner builds/tests himself): first Gradle build with
+  the new AAR (native .so packaging, Room generation for the two new
+  columns) and on-device inference with a real .litertlm file.

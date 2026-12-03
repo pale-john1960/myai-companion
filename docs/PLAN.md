@@ -41,8 +41,9 @@ Extra screens: Persona creation flow (`persona/new`), Model Manager
    continues it turn by turn, ending turns with a gentle hook.
 4. **AI Game Maker** — narrative adventure: the AI describes a scene, then
    offers **2–4 choice chips**; the user taps a chip *or* types a free-form
-   action. Engine responses carry structured choices (FakeEngine in v0.1;
-   a choices-parsing convention for real models later).
+   action. Engine responses carry structured choices: the demo engine
+   emits them natively; real engines' trailing choice lists are parsed
+   into the same structured form (`GameChoiceParser`).
 
 ## Themes (beyond light/dark)
 `Sakura Night` (default — deep indigo, sakura pink, gold accent, from the
@@ -73,8 +74,8 @@ speechOutput, fileUpload, webAccess, tools)`:
   only for image-generation models.
 - Asking for an unsupported thing yields a friendly in-chat notice, never a
   crash or a dead button.
-- FakeEngine advertises text (+ choices) only; LiteRT-LM engine will map
-  model metadata (vision/audio backends, tool support) onto these flags;
+- FakeEngine advertises text (+ choices) only; the LiteRT-LM engine maps
+  the model's capability flags onto vision/audio backends at load time;
   API engines map provider features.
 
 ## Models & providers (architecture ready, UI present)
@@ -121,16 +122,21 @@ runtimes). Android-only code (Room, DataStore, Compose, LiteRT-LM) stays in
   8 mockup screens, Room/DataStore persistence, FakeEngine (scenario-aware,
   streaming, choices), themes, RTL/LTR, capability-gated UI, unit tests,
   debug APK builds. ✅ criteria: `assembleDebug` passes, tests pass.
-- **Phase 1 — real local inference**: add LiteRT-LM Maven dep behind
-  `LiteRtLmEngine`, model download (WorkManager + Hugging Face, gated-model
-  auth), benchmark-lite (tokens/sec), vision input for capable models.
+- **Phase 1 — real local inference**: ✅ DONE (2026-12-03) — LiteRT-LM
+  0.18.1 Maven dep wired into a real `LiteRtLmEngine` (load, GPU→CPU
+  fallback, native system prompt, history, streaming), behind an
+  `EngineRouter`. Still to come in this phase: model download (WorkManager
+  + Hugging Face, gated-model auth), benchmark-lite (tokens/sec), vision
+  input for capable models.
 - **Phase 2 — depth**: full import/export, memory auto-extraction (opt-in),
   TTS/STT via platform engines, image-generation message rendering, chat
   search, pinned/favourite polish.
-- **Phase 3 — cloud APIs**: OpenAI-compatible engine first (covers many
-  providers), then Anthropic and Gemini adapters; per-provider capability
-  mapping; keys stored in Android Keystore-backed storage, never in Room
-  plaintext.
+- **Phase 3 — cloud APIs**: OpenAI-compatible engine ✅ DONE early
+  (2026-12-03, streaming chat completions; covers many providers).
+  Remaining: Anthropic and Gemini adapters (currently an explicit
+  "adapter pending" error, never a fake reply); per-provider capability
+  mapping; move API keys from the local Room record to Android
+  Keystore-backed storage.
 - **Phase 4 — web**: KMP extraction + small-model web client.
 
 ## Testing

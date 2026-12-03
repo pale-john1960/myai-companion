@@ -17,9 +17,11 @@ ui/ (Compose screens, ViewModels, theme)
 - `data/` — `AppDatabase.kt` (Room), `Daos.kt`, `Entities.kt` (Room rows +
   mappers), `Repositories.kt`, `SettingsStore.kt` (DataStore), `Seed.kt`.
 - `engine/` — `InferenceEngine.kt` (interface + capability + chunk types),
-  `FakeEngine.kt` (default, scenario-aware), `LiteRtLmEngine.kt`
-  (integration-point stub with exact LiteRT-LM call sequence documented),
-  `ApiEngine.kt` (provider adapter stub), `ModelFileValidator.kt`.
+  `FakeEngine.kt` (demo engine, scenario-aware), `LiteRtLmEngine.kt`
+  (real on-device LiteRT-LM inference), `OpenAiApiEngine.kt` (real
+  streaming chat-completions for OpenAI-compatible providers),
+  `EngineRouter.kt` (per-model routing — real engines only, no silent
+  demo fallback), `ModelFileValidator.kt`.
 - `ui/` — `MainActivity.kt`, `AppNav.kt`, `AppViewModel.kt`,
   `theme/Theme.kt` (6 themes), `components/` (avatar, tweaker, chips),
   `screens/` (one file per screen).
@@ -65,16 +67,24 @@ data class GenerateRequest(
 ```
 - `FakeEngine` — deterministic, offline, streams word-by-word with a small
   delay; scenario-aware (story continuation, game scene + `choices` chunk).
-- `LiteRtLmEngine` (Phase 1) — maps 1:1 onto the verified LiteRT-LM API:
-  `Engine(EngineConfig(modelPath, backend, visionBackend, audioBackend,
-  maxNumTokens = contextSize))` → `initialize()` → per chat
-  `engine.createConversation(ConversationConfig(samplerConfig,
-  systemInstruction = Contents.of(Content.Text(systemPrompt)), tools))` →
-  `conversation.sendMessageAsync(Contents, MessageCallback)` bridged to a
-  `callbackFlow`. One Engine per loaded model, one Conversation per chat;
-  persona/model switch = close conversation, create a new one.
-- `ApiEngine` (Phase 3) — one adapter per provider family behind the same
-  interface; API keys never leave Keystore-backed storage.
+- `LiteRtLmEngine` — real on-device inference on the verified LiteRT-LM
+  API: `Engine(EngineConfig(modelPath, backend, visionBackend,
+  audioBackend, maxNumTokens = contextSize, cacheDir))` → `initialize()`
+  (GPU first, one CPU fallback) → per request
+  `engine.createConversation(ConversationConfig(systemInstruction =
+  Contents.of(systemPrompt), initialMessages = history, samplerConfig))`
+  → `conversation.sendMessageAsync(userText)` Flow of cumulative
+  `Message`s re-emitted as text chunks. One Engine per loaded model file
+  (kept alive between turns); conversations are created per request and
+  closed after, which isolates chats/personas at the cost of a KV-cache
+  rebuild per turn (v0.1 correctness-over-speed choice).
+- `OpenAiApiEngine` — real streaming `POST /chat/completions` (SSE) for
+  OpenAI-compatible and Other-API models, using HttpURLConnection +
+  org.json (no extra dependencies). Anthropic/Gemini route to an explicit
+  pending-adapter error until their adapters land.
+- `EngineRouter` — the ViewModel's single engine. It routes by the
+  persona's linked model and surfaces real load/inference errors; the
+  demo engine answers ONLY for the demo model record / no model.
 
 ## Theming
 `AppTheme` enum → `ThemeSpec(colorScheme, gradientStart, gradientEnd,
