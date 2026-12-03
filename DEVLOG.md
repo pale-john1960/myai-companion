@@ -198,3 +198,28 @@ of each section. Log every decision, every improvement beyond the spec
 - NOT verified here (owner builds/tests himself): first Gradle build with
   the new AAR (native .so packaging, Room generation for the two new
   columns) and on-device inference with a real .litertlm file.
+
+## 2026-12-03 — Complete model UI + STATUS.md (owner request)
+- Owner asked for: (1) the complete UI to handle a model with its
+  configuration and load it, (2) ability to talk + set system prompt,
+  (3) a full checklist of everything planned, marked done/not done.
+- Model config completed: AiModel gained temperature/topK/topP (Room
+  columns; LiteRtLmEngine's SamplerConfig and the API engine's request
+  body now use them instead of hardcoded values). Add Model became
+  Add/Edit Model (route model/{modelId}, prefilled, state keyed on the
+  loaded record so Room's first emission doesn't blank the form):
+  source, path/picker with a content:// warning, context, backend
+  Auto/GPU/CPU, sampler fields, capability switches (vision/image-gen/
+  speech in/out/files/web/tools — they drive composer gating and the
+  LiteRT vision/audio backends), API url/name/key. Test Model now also
+  validates API configurations.
+- Model Manager: Edit action per model, per-model Loaded badge,
+  Unload action, config summary line (context/backend/sampler).
+  ViewModel gained unloadModels()/loadedModelName().
+- System prompts were already functional (global in Settings,
+  per-persona in the shared tweaker, composed into the native
+  systemInstruction) — now also listed explicitly in STATUS.
+- docs/STATUS.md created: the full requested/planned checklist with
+  ✅/🟡/❌ per item, including honest partials (Anthropic/Gemini
+  adapters, voice/files/web actions behind capability buttons, model
+  download, Keystore keys, owner's first build still pending).
