@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- INTERNET: reserved for future API providers / model downloads. The demo engine is fully offline. -->
+    <!-- INTERNET: used by the optional cloud API providers. On-device
+         LiteRT-LM inference itself is fully offline. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:name=".MyAiApplication"
@@ -8,6 +9,9 @@
         android:label="MyAI Companion"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar">
+        <!-- Required by the LiteRT-LM GPU backend (see LiteRT-LM docs). -->
+        <uses-native-library android:name="libvndksupport.so" android:required="false" />
+        <uses-native-library android:name="libOpenCL.so" android:required="false" />
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"
