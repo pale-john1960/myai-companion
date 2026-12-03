@@ -68,6 +68,7 @@ class OpenAiApiEngine : InferenceEngine {
         val body = JSONObject().apply {
             put("model", model.remoteModelName)
             put("stream", true)
+            put("temperature", model.temperature)
             put("messages", JSONArray().apply {
                 if (request.systemPrompt.isNotBlank()) {
                     put(JSONObject().put("role", "system").put("content", request.systemPrompt))

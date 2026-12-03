@@ -50,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.myai.companion.domain.AiModel
 import com.myai.companion.domain.AppResult
+import com.myai.companion.domain.ModelCapabilities
 import com.myai.companion.domain.ModelSource
 import com.myai.companion.domain.Persona
 import com.myai.companion.engine.ModelFileValidator
@@ -130,7 +131,7 @@ fun PersonaEditorScreen(
  *  validates the configuration for API models. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ModelsScreen(vm: AppViewModel, onBack: () -> Unit, onAddModel: () -> Unit) {
+fun ModelsScreen(vm: AppViewModel, onBack: () -> Unit, onAddModel: () -> Unit, onEditModel: (Long) -> Unit = {}) {
     val models by vm.models.collectAsState()
     val engineStatus by vm.engineStatus.collectAsState()
     Scaffold(
@@ -153,11 +154,17 @@ fun ModelsScreen(vm: AppViewModel, onBack: () -> Unit, onAddModel: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
-                Text(
-                    "Engine status: $engineStatus",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Engine status: $engineStatus",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (vm.loadedModelName() != null) {
+                        OutlinedButton(onClick = { vm.unloadModels() }) { Text("Unload") }
+                    }
+                }
             }
             items(models, key = { it.id }) { model ->
                 Card(Modifier.fillMaxWidth()) {
@@ -175,11 +182,20 @@ fun ModelsScreen(vm: AppViewModel, onBack: () -> Unit, onAddModel: () -> Unit) {
                                 style = MaterialTheme.typography.bodySmall,
                             )
                             Text(
-                                "Context ${model.contextSize} • Accelerator ${model.gpuLayers}",
+                                "Context ${model.contextSize} • Backend ${model.gpuLayers}" +
+                                    " • Temp ${model.temperature} • Top-K ${model.topK} • Top-P ${model.topP}",
                                 style = MaterialTheme.typography.labelSmall,
                             )
+                            if (vm.loadedModelName() == model.name) {
+                                Text(
+                                    "● Loaded",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                         }
                         OutlinedButton(onClick = { vm.loadModel(model) }) { Text("Load") }
+                        OutlinedButton(onClick = { onEditModel(model.id) }) { Text("Edit") }
                         IconButton(onClick = { vm.deleteModel(model) }) {
                             Icon(Icons.Default.Delete, "Delete model")
                         }
@@ -192,20 +208,33 @@ fun ModelsScreen(vm: AppViewModel, onBack: () -> Unit, onAddModel: () -> Unit) {
         }
     }
 }
-
-/** Screen 4 of the mockup: Add Model with the five source radios, local
- *  path + SAF picker, context size, GPU layer, and a working Test Model. */
+/** Screen 4 of the mockup, completed: Add AND Edit Model.
+ *  Every model configuration the engines actually use is editable here:
+ *  source, file path (SAF picker or typed absolute path), context size,
+ *  backend (Auto/GPU/CPU), sampler (temperature / top-K / top-P),
+ *  capability flags (which drive the chat composer's buttons and the
+ *  LiteRT-LM vision/audio backends), and — for API sources — base URL,
+ *  model name and API key. Test Model validates a local file for real;
+ *  for API models it validates the configuration. Load lives in the
+ *  Model Manager (and happens automatically on first chat). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddModelScreen(vm: AppViewModel, onBack: () -> Unit) {
-    var source by remember { mutableStateOf(ModelSource.LOCAL) }
-    var name by remember { mutableStateOf("") }
-    var path by remember { mutableStateOf("") }
-    var baseUrl by remember { mutableStateOf("") }
-    var remoteName by remember { mutableStateOf("") }
-    var apiKey by remember { mutableStateOf("") }
-    var contextSize by remember { mutableStateOf("8192") }
-    var gpuLayers by remember { mutableStateOf("Auto") }
+fun AddModelScreen(vm: AppViewModel, modelId: Long? = null, onBack: () -> Unit) {
+    val models by vm.models.collectAsState()
+    val existing = models.firstOrNull { it.id == modelId }
+
+    var source by remember(modelId, existing?.id) { mutableStateOf(existing?.source ?: ModelSource.LOCAL) }
+    var name by remember(modelId, existing?.id) { mutableStateOf(existing?.name ?: "") }
+    var path by remember(modelId, existing?.id) { mutableStateOf(existing?.localPath ?: "") }
+    var baseUrl by remember(modelId, existing?.id) { mutableStateOf(existing?.baseUrl ?: "") }
+    var remoteName by remember(modelId, existing?.id) { mutableStateOf(existing?.remoteModelName ?: "") }
+    var apiKey by remember(modelId, existing?.id) { mutableStateOf(existing?.apiKey ?: "") }
+    var contextSize by remember(modelId, existing?.id) { mutableStateOf((existing?.contextSize ?: 8192).toString()) }
+    var gpuLayers by remember(modelId, existing?.id) { mutableStateOf(existing?.gpuLayers ?: "Auto") }
+    var temperature by remember(modelId, existing?.id) { mutableStateOf((existing?.temperature ?: 0.8).toString()) }
+    var topK by remember(modelId, existing?.id) { mutableStateOf((existing?.topK ?: 40).toString()) }
+    var topP by remember(modelId, existing?.id) { mutableStateOf((existing?.topP ?: 0.95).toString()) }
+    var caps by remember(modelId, existing?.id) { mutableStateOf(existing?.capabilities ?: ModelCapabilities()) }
     var testResult by remember { mutableStateOf<String?>(null) }
     var testOk by remember { mutableStateOf(false) }
 
@@ -213,8 +242,8 @@ fun AddModelScreen(vm: AppViewModel, onBack: () -> Unit) {
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
         if (uri != null) {
-            // SAF URIs are stored as-is; the Phase-1 engine resolves them to a
-            // real file via the content resolver when loading.
+            // SAF URIs are stored as-is, but the native engine cannot open
+            // them — the UI warns about this below the path field.
             path = uri.toString()
             testResult = null
         }
@@ -231,7 +260,7 @@ fun AddModelScreen(vm: AppViewModel, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Add Model") },
+                title = { Text(if (existing == null) "Add Model" else "Edit Model") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
@@ -268,6 +297,15 @@ fun AddModelScreen(vm: AppViewModel, onBack: () -> Unit) {
                     )
                     OutlinedButton(onClick = { picker.launch(arrayOf("*/*")) }) { Text("Pick") }
                 }
+                if (path.startsWith("content://")) {
+                    Text(
+                        "⚠ This is a picker URI (content://…). The on-device engine needs a real " +
+                            "file path — type the absolute path instead, e.g. " +
+                            "/storage/emulated/0/models/your-model.litertlm",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.weight(1f)) {
                         Text("Context Size", style = MaterialTheme.typography.labelLarge)
@@ -276,38 +314,22 @@ fun AddModelScreen(vm: AppViewModel, onBack: () -> Unit) {
                         }
                     }
                     Column(Modifier.weight(1f)) {
-                        Text("GPU Layer", style = MaterialTheme.typography.labelLarge)
-                        DropdownField("", gpuLayers, listOf("Auto", "CPU", "GPU")) { gpuLayers = it }
+                        Text("Backend", style = MaterialTheme.typography.labelLarge)
+                        DropdownField("", gpuLayers, listOf("Auto", "GPU", "CPU")) { gpuLayers = it }
                     }
                 }
+                Text(
+                    "Backend: Auto tries GPU first and falls back to CPU if the device " +
+                        "cannot initialise it.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Text(
                     "Models are supplied by you and governed by their own licenses — " +
                         "please check the model's license before importing it.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Button(
-                    onClick = {
-                        when (val result = ModelFileValidator.validate(path)) {
-                            is AppResult.Ok -> {
-                                testOk = true
-                                testResult = "Model is ready to use (${result.value.length() / 1_000_000} MB)"
-                            }
-                            is AppResult.Err -> {
-                                testOk = false
-                                testResult = result.error.userMessage
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("▶  Test Model") }
-                if (testResult != null) {
-                    Text(
-                        (if (testOk) "✓ " else "✕ ") + testResult,
-                        color = if (testOk) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.error,
-                    )
-                }
             } else {
                 OutlinedTextField(
                     value = baseUrl, onValueChange = { baseUrl = it },
@@ -335,6 +357,83 @@ fun AddModelScreen(vm: AppViewModel, onBack: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
+
+            Text("Sampling", style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = temperature, onValueChange = { temperature = it },
+                    label = { Text("Temperature") }, singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                OutlinedTextField(
+                    value = topK, onValueChange = { topK = it },
+                    label = { Text("Top-K") }, singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                OutlinedTextField(
+                    value = topP, onValueChange = { topP = it },
+                    label = { Text("Top-P") }, singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Text(
+                "Lower temperature = more focused; higher = more creative. " +
+                    "Used by both the on-device and API engines.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Text("Capabilities", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Turn on only what this model really supports — these flags control " +
+                    "the chat composer's buttons and the on-device vision/audio backends.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            SwitchRow("Vision input (images)", caps.visionInput) { caps = caps.copy(visionInput = it) }
+            SwitchRow("Image generation", caps.imageGeneration) { caps = caps.copy(imageGeneration = it) }
+            SwitchRow("Speech input (microphone)", caps.speechInput) { caps = caps.copy(speechInput = it) }
+            SwitchRow("Speech output (voice replies)", caps.speechOutput) { caps = caps.copy(speechOutput = it) }
+            SwitchRow("File uploads", caps.fileUpload) { caps = caps.copy(fileUpload = it) }
+            SwitchRow("Web access", caps.webAccess) { caps = caps.copy(webAccess = it) }
+            SwitchRow("Tools / function calling", caps.tools) { caps = caps.copy(tools = it) }
+
+            Button(
+                onClick = {
+                    if (source == ModelSource.LOCAL) {
+                        when (val result = ModelFileValidator.validate(path)) {
+                            is AppResult.Ok -> {
+                                testOk = true
+                                testResult = "Model file is valid (${result.value.length() / 1_000_000} MB). " +
+                                    "Use Load in Model Manager to initialise the engine."
+                            }
+                            is AppResult.Err -> {
+                                testOk = false
+                                testResult = result.error.userMessage
+                            }
+                        }
+                    } else {
+                        val problems = buildList {
+                            if (baseUrl.isBlank()) add("base URL is empty")
+                            if (remoteName.isBlank()) add("model name is empty")
+                        }
+                        testOk = problems.isEmpty()
+                        testResult = if (problems.isEmpty()) {
+                            "Configuration looks complete. Chats will call the API for real."
+                        } else {
+                            "Configuration incomplete: ${problems.joinToString(", ")}."
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("▶  Test Model") }
+            if (testResult != null) {
+                Text(
+                    (if (testOk) "✓ " else "✕ ") + testResult,
+                    color = if (testOk) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.error,
+                )
+            }
             Button(
                 onClick = {
                     if (name.isBlank()) {
@@ -343,6 +442,7 @@ fun AddModelScreen(vm: AppViewModel, onBack: () -> Unit) {
                     }
                     vm.saveModel(
                         AiModel(
+                            id = existing?.id ?: 0,
                             name = name.trim(), source = source,
                             localPath = if (source == ModelSource.LOCAL) path.trim().ifEmpty { null } else null,
                             baseUrl = baseUrl.trim().ifEmpty { null },
@@ -350,15 +450,22 @@ fun AddModelScreen(vm: AppViewModel, onBack: () -> Unit) {
                             apiKey = apiKey.trim().ifEmpty { null },
                             contextSize = contextSize.toIntOrNull() ?: 8192,
                             gpuLayers = gpuLayers,
+                            temperature = temperature.toDoubleOrNull()?.coerceIn(0.0, 2.0) ?: 0.8,
+                            topK = topK.toIntOrNull()?.coerceIn(1, 200) ?: 40,
+                            topP = topP.toDoubleOrNull()?.coerceIn(0.0, 1.0) ?: 0.95,
+                            capabilities = caps,
+                            createdAt = existing?.createdAt ?: System.currentTimeMillis(),
                         ),
                         onDone = onBack,
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Save model") }
+            ) { Text(if (existing == null) "Save model" else "Save changes") }
         }
     }
 }
+
+
 
 /** Screen 7 of the mockup: AI Memory. */
 @OptIn(ExperimentalMaterial3Api::class)

@@ -156,7 +156,11 @@ class LiteRtLmEngine(context: Context) : InferenceEngine {
                     ConversationConfig(
                         systemInstruction = Contents.of(request.systemPrompt),
                         initialMessages = historyMessages(request),
-                        samplerConfig = SamplerConfig(topK = 40, topP = 0.95, temperature = 0.8),
+                        samplerConfig = SamplerConfig(
+                            topK = model.topK,
+                            topP = model.topP,
+                            temperature = model.temperature,
+                        ),
                     )
                 )
             }

@@ -62,11 +62,13 @@ object Routes {
     const val COMPANIONS = "companions"
     const val MODELS = "models"
     const val MODEL_ADD = "model/add"
+    const val MODEL_EDIT = "model/{modelId}"
     const val MEMORY = "memory"
     const val SETTINGS = "settings"
 
     fun chat(chatId: Long) = "chat/$chatId"
     fun persona(personaId: Long) = "persona/$personaId"
+    fun model(modelId: Long) = "model/$modelId"
 }
 
 class MainActivity : ComponentActivity() {
@@ -196,10 +198,19 @@ private fun AppRoot(vm: AppViewModel) {
                     )
                 }
                 composable(Routes.MODELS) {
-                    ModelsScreen(vm, onBack = { nav.popBackStack() }, onAddModel = { nav.navigate(Routes.MODEL_ADD) })
+                    ModelsScreen(
+                        vm,
+                        onBack = { nav.popBackStack() },
+                        onAddModel = { nav.navigate(Routes.MODEL_ADD) },
+                        onEditModel = { nav.navigate(Routes.model(it)) },
+                    )
                 }
                 composable(Routes.MODEL_ADD) {
                     AddModelScreen(vm, onBack = { nav.popBackStack() })
+                }
+                composable(Routes.MODEL_EDIT) { backStack ->
+                    val modelId = backStack.arguments?.getString("modelId")?.toLongOrNull()
+                    AddModelScreen(vm, modelId = modelId, onBack = { nav.popBackStack() })
                 }
                 composable(Routes.MEMORY) {
                     MemoryScreen(vm, onBack = { nav.popBackStack() })

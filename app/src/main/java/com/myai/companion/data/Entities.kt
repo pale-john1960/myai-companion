@@ -37,6 +37,9 @@ data class ModelRow(
     val apiKey: String?,
     val contextSize: Int,
     val gpuLayers: String,
+    val temperature: Double = 0.8,
+    val topK: Int = 40,
+    val topP: Double = 0.95,
     val caps: String,
     val createdAt: Long,
 )
@@ -90,7 +93,7 @@ data class MemoryRow(
 )
 
 fun AiModel.toRow() = ModelRow(
-    id, name, source.name, localPath, baseUrl, remoteModelName, apiKey, contextSize, gpuLayers,
+    id, name, source.name, localPath, baseUrl, remoteModelName, apiKey, contextSize, gpuLayers, temperature, topK, topP,
     listOf(
         capabilities.visionInput, capabilities.imageGeneration, capabilities.speechInput,
         capabilities.speechOutput, capabilities.fileUpload, capabilities.webAccess,
@@ -101,7 +104,7 @@ fun AiModel.toRow() = ModelRow(
 
 fun ModelRow.toDomain() = AiModel(
     id, name, ModelSource.valueOf(source), localPath, baseUrl, remoteModelName, apiKey,
-    contextSize, gpuLayers,
+    contextSize, gpuLayers, temperature, topK, topP,
     caps.split(SEP).map { it.toBoolean() }.let { f ->
         ModelCapabilities(
             text = true,

@@ -215,6 +215,17 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
     fun engineLabelFor(persona: Persona?): String =
         router.labelFor(models.value.firstOrNull { it.id == persona?.modelId })
 
+    fun loadedModelName(): String? = router.loadedModelName()
+
+    /** Unload the on-device engine, freeing the model's memory. */
+    fun unloadModels() {
+        viewModelScope.launch {
+            router.unload()
+            _engineStatus.value = "Demo engine"
+            _events.emit("Model unloaded.")
+        }
+    }
+
     /** Explicitly load the persona's/linked model (LiteRT-LM initialise can
      *  take several seconds) so the first chat reply isn't slow, and so the
      *  user gets a clear success/failure in Model Manager. */

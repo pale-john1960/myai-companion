@@ -29,6 +29,10 @@ data class AiModel(
     val apiKey: String? = null,
     val contextSize: Int = 8192,
     val gpuLayers: String = "Auto",
+    /** Sampling configuration, editable per model in Add/Edit Model. */
+    val temperature: Double = 0.8,
+    val topK: Int = 40,
+    val topP: Double = 0.95,
     val capabilities: ModelCapabilities = ModelCapabilities(),
     val createdAt: Long = System.currentTimeMillis(),
 )
